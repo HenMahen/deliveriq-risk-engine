@@ -1,0 +1,175 @@
+{
+  "tables": {
+    "orders.csv": {
+      "exists": true,
+      "rows": 99441,
+      "cols": 8,
+      "columns": [
+        "order_id",
+        "customer_id",
+        "order_status",
+        "order_purchase_timestamp",
+        "order_approved_at",
+        "order_delivered_carrier_date",
+        "order_delivered_customer_date",
+        "order_estimated_delivery_date"
+      ],
+      "null_counts": {
+        "order_approved_at": 160,
+        "order_delivered_carrier_date": 1783,
+        "order_delivered_customer_date": 2965
+      }
+    },
+    "order_items.csv": {
+      "exists": true,
+      "rows": 112650,
+      "cols": 7,
+      "columns": [
+        "order_id",
+        "order_item_id",
+        "product_id",
+        "seller_id",
+        "shipping_limit_date",
+        "price",
+        "freight_value"
+      ],
+      "null_counts": {}
+    },
+    "order_payments.csv": {
+      "exists": true,
+      "rows": 103886,
+      "cols": 5,
+      "columns": [
+        "order_id",
+        "payment_sequential",
+        "payment_type",
+        "payment_installments",
+        "payment_value"
+      ],
+      "null_counts": {}
+    },
+    "order_reviews.csv": {
+      "exists": true,
+      "rows": 99224,
+      "cols": 7,
+      "columns": [
+        "review_id",
+        "order_id",
+        "review_score",
+        "review_comment_title",
+        "review_comment_message",
+        "review_creation_date",
+        "review_answer_timestamp"
+      ],
+      "null_counts": {
+        "review_comment_title": 87656,
+        "review_comment_message": 58247
+      }
+    },
+    "products.csv": {
+      "exists": true,
+      "rows": 32951,
+      "cols": 9,
+      "columns": [
+        "product_id",
+        "product_category_name",
+        "product_name_lenght",
+        "product_description_lenght",
+        "product_photos_qty",
+        "product_weight_g",
+        "product_length_cm",
+        "product_height_cm",
+        "product_width_cm"
+      ],
+      "null_counts": {
+        "product_category_name": 610,
+        "product_name_lenght": 610,
+        "product_description_lenght": 610,
+        "product_photos_qty": 610,
+        "product_weight_g": 2,
+        "product_length_cm": 2,
+        "product_height_cm": 2,
+        "product_width_cm": 2
+      }
+    },
+    "sellers.csv": {
+      "exists": true,
+      "rows": 3095,
+      "cols": 4,
+      "columns": [
+        "seller_id",
+        "seller_zip_code_prefix",
+        "seller_city",
+        "seller_state"
+      ],
+      "null_counts": {}
+    },
+    "customers.csv": {
+      "exists": true,
+      "rows": 99441,
+      "cols": 5,
+      "columns": [
+        "customer_id",
+        "customer_unique_id",
+        "customer_zip_code_prefix",
+        "customer_city",
+        "customer_state"
+      ],
+      "null_counts": {}
+    },
+    "geolocation.csv": {
+      "exists": true,
+      "rows": 1000163,
+      "cols": 5,
+      "columns": [
+        "geolocation_zip_code_prefix",
+        "geolocation_lat",
+        "geolocation_lng",
+        "geolocation_city",
+        "geolocation_state"
+      ],
+      "null_counts": {}
+    },
+    "category_translation.csv": {
+      "exists": true,
+      "rows": 71,
+      "cols": 2,
+      "columns": [
+        "product_category_name",
+        "product_category_name_english"
+      ],
+      "null_counts": {}
+    }
+  },
+  "population_audit": {
+    "total_orders": 99441,
+    "order_status_breakdown": {
+      "delivered": 96478,
+      "shipped": 1107,
+      "canceled": 625,
+      "unavailable": 609,
+      "invoiced": 314,
+      "processing": 301,
+      "created": 5,
+      "approved": 2
+    },
+    "valid_delivered_orders": 96456,
+    "dropped_orders": 2985,
+    "dropped_pct": 3.0,
+    "is_late_positive_count": 7826,
+    "is_late_negative_count": 88630,
+    "is_late_rate_pct": 8.11,
+    "date_range_purchase": {
+      "min": "2016-09-15 12:16:38",
+      "max": "2018-08-29 15:00:37"
+    },
+    "date_range_approved": {
+      "min": "2016-09-15 12:16:38",
+      "max": "2018-08-29 15:10:26"
+    },
+    "orders_with_multiple_items": 9803,
+    "orders_with_multiple_sellers": 1278,
+    "max_items_in_order": 21,
+    "valid_orders_missing_items": 0
+  }
+}
