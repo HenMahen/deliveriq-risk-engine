@@ -1,4 +1,4 @@
-"""Step 5: Unit & integration test untuk seluruh endpoint REST API FastAPI (api/main.py)."""
+"""Step 5: Unit & integration test untuk seluruh endpoint REST API FastAPI (api/index.py)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from api.main import app
+from api.index import app
 
 client = TestClient(app)
 SAMPLE_CSV_PATH = ROOT_DIR / "data" / "processed" / "sample_test_orders.csv"

@@ -100,7 +100,7 @@ export default function App() {
         {error && (
           <div className="rounded border border-[#E9B7A7] bg-[#FDF0EC] p-5 text-sm text-[#A43817]">
             <strong>Gagal terhubung ke server API:</strong> {error}. Pastikan server backend FastAPI sudah berjalan dengan perintah{' '}
-            <code className="font-mono-num">uvicorn api.main:app --port 8000</code>.
+            <code className="font-mono-num">uvicorn api.index:app --port 8000</code>.
           </div>
         )}
 

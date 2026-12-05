@@ -1,130 +1,129 @@
-# DeliverIQ: Olist Delivery Risk Engine
+# DeliverIQ: Sistem Prediksi Risiko Keterlambatan Pengiriman
 
-DeliverIQ is a pre-dispatch delivery delay risk prediction engine built on the Olist Brazilian E-Commerce dataset (`96,456` completed orders). It extends an earlier descriptive BI dashboard (Phase 1) into a predictive machine learning service (Phase 2) with strict prediction cutoff enforcement (`T0 = order_approved_at`), chronological validation, SHAP explainability, and an interactive operations console.
+DeliverIQ adalah mesin prediksi risiko keterlambatan pengiriman berbasis *machine learning* yang dibangun pada dataset Olist Brazilian E-Commerce (`96.456` pesanan selesai). Proyek ini melanjutkan dashboard analitik deskriptif (Fase 1) menjadi layanan prediksi operasional (Fase 2) dengan batas waktu prediksi ketat pada titik persetujuan pesanan (`T0 = order_approved_at`), validasi kronologis, penjelasan lokal SHAP, dan simulasi batas kewaspadaan (*threshold tuning*).
 
-## Architecture Overview
+## Tautan Demo & Repositori
 
-1. **Data & Leakage Audit (`src/audit_data.py`):** Profiles all core tables, quantifies class imbalance (`8.11%` late deliveries), detects monthly temporal drift, and blacklists post-T0 columns (`order_delivered_carrier_date`, `order_delivered_customer_date`, `order_status`, and `order_reviews.csv`).
-2. **Feature Engineering & Temporal Split (`src/features.py`):** Aggregates item, product, and payment tables to order granularity (`1 row = 1 order_id`), cleans non-Brazil GPS outliers (`29` rows) before computing Haversine distance, splits data chronologically (`70%` Train / `15%` Validation / `15%` Test), and computes leakage-free historical seller and route late rates using strictly past expanding windows inside Train plus Bayesian smoothing.
-3. **Model Benchmark, Calibration & SHAP (`src/train.py`):** Fits preprocessing (`SimpleImputer`, `StandardScaler`, `OneHotEncoder`) inside `sklearn.pipeline.Pipeline` strictly on Train, benchmarks `DummyClassifier`, `LogisticRegression`, `RandomForestClassifier`, and `LGBMClassifier`, selects the winner on Validation PR-AUC, and exports global SHAP drivers and diagnostic charts.
-4. **Inference & Testing (`src/predict.py`, `tests/`):** Provides decoupled single-order and batch-CSV prediction functions with local SHAP attributions, schema validation, and `13` automated tests (`pytest`).
-5. **Web Application (`api/main.py`, `frontend/`):** Serves a FastAPI REST API alongside a React, TypeScript, Tailwind CSS, and Recharts operations console in Indonesian across three views: Risk Prediction & Local SHAP, Operational Threshold Simulator, and Model Diagnostics & Leakage Audit.
-
-## Repository Structure
-
-| Path | Purpose |
+| Akses | Tautan |
 | :--- | :--- |
-| `src/audit_data.py` | Step 1 schema, population, drift, and T0 leakage audit |
-| `src/features.py` | Step 2 order-level aggregation, Haversine distance, and temporal split |
-| `src/train.py` | Step 3 preprocessing pipeline, 4-model benchmark, calibration, and SHAP |
-| `src/predict.py` | Step 4 inference module (`predict_single`, `predict_batch`) and local SHAP |
-| `api/main.py` | Step 5 FastAPI REST backend and static frontend serving |
-| `frontend/` | Step 5 React + TypeScript + Tailwind + Recharts web console |
-| `notebooks/01_eda_leakage_audit.ipynb` | Exploratory analysis and leakage verification notebook |
-| `artifacts/` | Saved model (`deliveriq_model.joblib`), metrics, lookup tables, and plots |
-| `data/processed/sample_test_orders.csv` | Lightweight 200-order sample from Test Set for batch CSV testing |
-| `tests/` | Unit and API integration tests (`test_pipeline.py`, `test_api.py`) |
-| `Dockerfile` | Multi-stage Docker build (React frontend + FastAPI Python server) |
+| Aplikasi Web Langsung (Vercel) | `[Isi URL Vercel setelah deploy, contoh: https://deliveriq-risk-engine.vercel.app]` |
+| Repositori Kode Sumber (GitHub) | `https://github.com/HenMahen/deliveriq-risk-engine` |
+| Dokumentasi REST API (Lokal) | `http://127.0.0.1:8000/docs` |
 
-## Dataset & Modeling Findings
+## Ringkasan Arsitektur
 
-### Population & Data Quality
-* **Raw orders:** `99,441` total rows; `96,456` (`97.0%`) delivered orders with complete timestamps retained (`2,985` / `3.0%` dropped; selection bias documented in `artifacts/leakage_audit.json`).
-* **Class balance:** `7,826` late (`8.11%`) vs `88,630` on-time (`91.89%`). Accuracy alone is uninformative (`91.89%` trivial baseline), so models are evaluated using **PR-AUC**, **ROC-AUC**, **Brier Score**, **Recall**, **Precision**, and **F1**.
-* **Chronological Temporal Split (`order_approved_at`):**
-  * **Train (`70%`):** `67,519` rows | `9.02%` late | `2016-09-15` to `2018-04-16`
-  * **Validation (`15%`):** `14,468` rows | `5.38%` late | `2018-04-16` to `2018-06-21` (`9.65%` unseen sellers)
-  * **Test (`15%`):** `14,469` rows | `6.60%` late | `2018-06-21` to `2018-08-29` (`25.14%` unseen sellers)
+1. **Audit Data & Pencegahan Kebocoran (`src/audit_data.py`):** Memeriksa skema seluruh tabel inti, mengukur ketimpangan kelas (`8,11%` terlambat), mendeteksi pergeseran tren bulanan, dan membuang seluruh kolom pasca T0 (`order_delivered_carrier_date`, `order_delivered_customer_date`, `order_status`, dan `order_reviews.csv`).
+2. **Rekayasa Fitur & Pemisahan Waktu (`src/features.py`):** Meringkas tabel item, produk, dan pembayaran ke level pesanan unik (`1 baris = 1 order_id`), menyaring `29` koordinat GPS nyasar di luar Brazil sebelum menghitung jarak Haversine, membagi data secara kronologis (`70%` Train / `15%` Validation / `15%` Test), serta menghitung riwayat keterlambatan penjual dan rute menggunakan *expanding window* masa lalu dengan *Bayesian smoothing*.
+3. **Pelatihan Model, Kalibrasi & SHAP (`src/train.py`):** Memasang seluruh langkah preprocessing (`SimpleImputer`, `StandardScaler`, `OneHotEncoder`) di dalam `sklearn.pipeline.Pipeline` khusus pada data Train, membandingkan `DummyClassifier`, `LogisticRegression`, `RandomForestClassifier`, dan `LGBMClassifier`, memilih model terbaik berdasarkan PR-AUC pada Validation Set, serta mengekspor nilai SHAP global dan grafik diagnostik.
+4. **Modul Inferensi & Pengujian (`src/predict.py`, `tests/`):** Menyediakan fungsi `predict_single` dan `predict_batch` terpisah dari antarmuka web, lengkap dengan validasi skema, SHAP lokal per pesanan, saran tindakan operasional berbahasa Indonesia, dan `13` pengujian otomatis (`pytest`).
+5. **Aplikasi Web & REST API (`api/index.py`, `frontend/`):** Menyajikan backend FastAPI (siap jalan di Vercel Serverless maupun server lokal) beserta konsol web React, TypeScript, Tailwind CSS, dan Recharts dalam bahasa Indonesia pada tiga halaman utama: Prediksi & Alasan, Simulator Batas Risiko, serta Evaluasi & Audit Data.
 
-### 4-Model Benchmark Results
+## Struktur Repositori
 
-| Model | Val PR-AUC | Val ROC-AUC | Val Brier | Test PR-AUC | Test ROC-AUC | Test Brier | Test F1 (Thr) |
+| Jalur | Fungsi |
+| :--- | :--- |
+| `src/audit_data.py` | Step 1 audit skema, populasi, tren bulanan, dan aturan anti kebocoran data T0 |
+| `src/features.py` | Step 2 agregasi level pesanan, jarak Haversine, dan pemisahan waktu kronologis |
+| `src/train.py` | Step 3 pipeline preprocessing, perbandingan 4 model, kalibrasi, dan SHAP global |
+| `src/predict.py` | Step 4 modul inferensi (`predict_single`, `predict_batch`) dan SHAP lokal |
+| `api/index.py` | Step 5 backend REST API FastAPI (entrypoint Vercel sekaligus server lokal) |
+| `frontend/` | Step 5 antarmuka web React, TypeScript, Tailwind CSS, dan Recharts |
+| `notebooks/01_eda_leakage_audit.ipynb` | Notebook eksplorasi data dan verifikasi daftar hitam kolom |
+| `artifacts/` | Model terlatih (`deliveriq_model.joblib`), metrik, tabel lookup, dan grafik |
+| `data/processed/sample_test_orders.csv` | Sampel ringan `200` pesanan dari Test Set untuk uji unggah CSV |
+| `tests/` | Pengujian otomatis pipeline ML dan endpoint API (`test_pipeline.py`, `test_api.py`) |
+| `vercel.json` | Konfigurasi build React dan fungsi serverless Python FastAPI di Vercel |
+| `requirements.txt` | Dependensi runtime produksi untuk layanan API dan inferensi |
+| `requirements-dev.txt` | Dependensi tambahan untuk training ulang, plotting, dan pengujian lokal |
+
+## Temuan Utama Data & Pemodelan
+
+### Kualitas Populasi & Pemisahan Waktu
+* **Populasi data:** Dari `99.441` pesanan mentah, `96.456` pesanan berstatus selesai (`97,0%`) dipertahankan dengan timestamp lengkap (`2.985` atau `3,0%` dikeluarkan dan dicatat sebagai bias seleksi di `artifacts/leakage_audit.json`).
+* **Ketimpangan kelas:** `7.826` terlambat (`8,11%`) berbanding `88.630` tepat waktu (`91,89%`). Karena akurasi polos sudah mencapai `91,89%`, evaluasi difokuskan pada **PR-AUC**, **ROC-AUC**, **Brier Score**, **Recall**, **Precision**, dan **F1**.
+* **Pemisahan kronologis (`order_approved_at`):**
+  * **Train (`70%`):** `67.519` baris | `9,02%` telat | `2016-09-15` s.d. `2018-04-16`
+  * **Validation (`15%`):** `14.468` baris | `5,38%` telat | `2018-04-16` s.d. `2018-06-21` (`9,65%` penjual baru)
+  * **Test (`15%`):** `14.469` baris | `6,60%` telat | `2018-06-21` s.d. `2018-08-29` (`25,14%` penjual baru)
+
+### Hasil Perbandingan 4 Model
+
+| Model | Val PR-AUC | Val ROC-AUC | Val Brier | Test PR-AUC | Test ROC-AUC | Test Brier | Test F1 (Batas) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `DummyClassifier (prior)` | `0.0538` | `0.5000` | `0.0522` | `0.0660` | `0.5000` | `0.0622` | `0.0000` (`0.50`) |
 | `LogisticRegression (balanced)` | `0.1439` | `0.7393` | `0.3064` | `0.0993` | `0.6204` | `0.3915` | `0.1148` (`0.80`) |
 | `RandomForest (balanced)` | `0.1265` | `0.7158` | `0.1901` | `0.0635` | `0.4720` | `0.2163` | `0.0952` (`0.60`) |
 | **`LGBMClassifier (native log-loss)`** | **`0.1877`** | **`0.7769`** | **`0.0478`** | **`0.1006`** | **`0.6193`** | **`0.0690`** | **`0.1284`** (`0.15`) |
 
-* **Why LightGBM won:** `3.49x` PR-AUC lift over Dummy on Validation (`0.1877` vs `0.0538`) and substantially better probability calibration (`Brier 0.0478` Val / `0.0690` Test) than `class_weight="balanced"` baselines, enabling reliable operational threshold tuning.
-* **Top 5 Global SHAP Drivers:** `promised_days` (`0.7079`), `approved_month` (`0.4432`), `route_hist_late_rate` (`0.3473`), `seller_hist_late_rate` (`0.2350`), and `haversine_distance_km` (`0.1755`).
-* **Temporal Drift Diagnosis:** Monthly Test evaluation shows strong discrimination in `2018-06` (`ROC-AUC 0.7302`, `PR-AUC 0.0882`) and `2018-07` (`ROC-AUC 0.6778`, `PR-AUC 0.1498`), followed by a sudden regime shift in `2018-08` (`10.58%` late rate, `ROC-AUC 0.5287`), demonstrating why production logistics models require continuous drift monitoring and periodic retraining.
+* **Keunggulan LightGBM:** Mencapai kenaikan `3,49x` pada PR-AUC Validation dibanding Dummy (`0,1877` vs `0,0538`) sekaligus menghasilkan probabilitas yang jauh lebih terkalibrasi (`Brier 0,0478` Val / `0,0690` Test) dibanding model yang memakai `class_weight="balanced"`.
+* **5 Faktor Global SHAP Teratas:** `promised_days` (`0,7079`), `approved_month` (`0,4432`), `route_hist_late_rate` (`0,3473`), `seller_hist_late_rate` (`0,2350`), dan `haversine_distance_km` (`0,1755`).
+* **Analisis Pergeseran Waktu (*Temporal Drift*):** Evaluasi bulanan di Test Set menunjukkan daya pisah kuat pada `2018-06` (`ROC-AUC 0,7302`, `PR-AUC 0,0882`) dan `2018-07` (`ROC-AUC 0,6778`, `PR-AUC 0,1498`), lalu menurun pada `2018-08` (`ROC-AUC 0,5287`) ketika tingkat keterlambatan melonjak ke `10,58%`. Temuan ini menegaskan pentingnya pemantauan drift dan pelatihan ulang berkala di sistem logistik nyata.
 
-## Local Setup & Running the App
+## Panduan Menjalankan, Menggunakan & Menguji Secara Lokal
 
-### Prerequisites
-* Python 3.11+
-* Node.js 20+ and npm (required only for building `frontend/`)
+### Prasyarat
+* Python 3.11 atau lebih baru
+* Node.js 20 atau lebih baru beserta npm (untuk membangun tampilan `frontend/`)
 
-### 1. Run the Web Console Locally (Single Server)
-From the repository root (`deliveriq-risk-engine/`):
+### 1. Menjalankan Aplikasi Web di Laptop (1 Server)
+Jalankan dari folder utama repositori (`deliveriq-risk-engine/`):
 
 ```powershell
-# 1. Create virtual environment and install Python dependencies
+# 1. Buat virtual environment dan pasang dependensi Python (termasuk dev & testing)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
-# 2. Build the React frontend into frontend/dist
+# 2. Bangun frontend React ke folder frontend/dist
 cd frontend
 npm install
 npm run build
 cd ..
 
-# 3. Start FastAPI (serves both API and React UI at http://127.0.0.1:8000)
-.\.venv\Scripts\uvicorn.exe api.main:app --port 8000
+# 3. Jalankan server FastAPI (menyajikan REST API dan aplikasi web sekaligus)
+.\.venv\Scripts\uvicorn.exe api.index:app --port 8000
 ```
 
-Open in your browser:
-* **Web Application:** `http://127.0.0.1:8000`
-* **Interactive API Docs (Swagger):** `http://127.0.0.1:8000/docs`
+Buka browser ke:
+* **Aplikasi Web DeliverIQ:** `http://127.0.0.1:8000`
+* **Dokumentasi Interaktif API (Swagger UI):** `http://127.0.0.1:8000/docs`
 
-For frontend development with hot reload, run `.\.venv\Scripts\uvicorn.exe api.main:app --reload --port 8000` in one terminal and `cd frontend; npm run dev` in a second terminal (`http://localhost:5173`).
+Untuk mode pengembangan frontend dengan *hot reload*, jalankan `.\.venv\Scripts\uvicorn.exe api.index:app --reload --port 8000` di terminal pertama, lalu jalankan `cd frontend; npm run dev` di terminal kedua (`http://localhost:5173`).
 
-### 2. Re-run the Full ML Pipeline from Raw CSVs (Optional)
-Download the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) into `data/raw/`, then run:
+### 2. Cara Menggunakan 3 Halaman Utama di Web
+1. **Tab `Prediksi & Alasan` (`Cek 1 Order`):** Pilih salah satu dari tiga skenario contoh atau ubah asal/tujuan provinsi, janji SLA, harga, ongkir, berat, kategori, dan bulan persetujuan, lalu klik **Hitung Risiko Keterlambatan**. Panel kanan menampilkan persentase peluang telat, tingkat risiko, saran tindakan operasional, dan grafik 5 pendorong SHAP lokal.
+2. **Tab `Prediksi & Alasan` (`Cek Banyak Order (CSV)`):** Klik **Coba 200 Data Contoh** untuk langsung menilai `data/processed/sample_test_orders.csv`, atau unggah file CSV sendiri yang minimal memuat lima kolom wajib (`promised_days`, `total_price`, `total_freight_value`, `seller_state`, `customer_state`). Gunakan filter kategori lalu klik **Unduh Hasil CSV**.
+3. **Tab `Simulator Batas Risiko`:** Geser pengatur **Batas Kewaspadaan** (`5%` hingga `60%`) untuk melihat perubahan jumlah paket telat tertangkap, telat lolos, alarm palsu, beban pengecekan manual tim, dan matriks keputusan pada seluruh `14.469` pesanan uji secara langsung.
+4. **Tab `Evaluasi & Audit Data`:** Tinjau tabel perbandingan 4 model, kurva kalibrasi probabilitas, grafik pergeseran bulanan, 12 faktor SHAP global, dan daftar hitam kolom pasca T0.
 
-```powershell
-.\.venv\Scripts\python.exe src\audit_data.py
-.\.venv\Scripts\python.exe src\features.py
-.\.venv\Scripts\python.exe src\train.py
-```
-
-## How to Use & Test
-
-### Using the Web Interface
-1. **Tab `Prediksi & Alasan` (`Cek 1 Order`):** Choose one of the three preset scenarios or customize origin/destination states, promised SLA, freight cost, weight, category, and approval month, then click **Hitung Risiko Keterlambatan**. The right panel displays delay probability, risk tier, actionable dispatch advice, and the Top 5 local SHAP drivers.
-2. **Tab `Prediksi & Alasan` (`Cek Banyak Order (CSV)`):** Click **Coba 200 Data Contoh** to score `data/processed/sample_test_orders.csv` immediately, or upload any CSV containing at least the five required columns (`promised_days`, `total_price`, `total_freight_value`, `seller_state`, `customer_state`). Filter by risk tier and download the scored output via **Unduh Hasil CSV**.
-3. **Tab `Simulator Batas Risiko`:** Drag the **Batas Kewaspadaan** slider (`5%` to `60%`) to simulate operational trade-offs across all `14,469` future Test orders in real time (delays caught vs missed, false alarms, inspection workload percentage, and live Confusion Matrix).
-4. **Tab `Evaluasi & Audit Data`:** Inspect the 4-model benchmark table, calibration curve, monthly temporal drift chart, Top 12 global SHAP features, and blacklisted post-T0 columns.
-
-### Running Automated & Manual Tests
-1. **Run all unit and FastAPI integration tests (`13` tests):**
+### 3. Cara Menguji Sistem
+1. **Jalankan seluruh `13` pengujian otomatis (`pytest`):**
    ```powershell
    .\.venv\Scripts\pytest.exe -v
    ```
-2. **Verify malformed CSV rejection:** Upload a CSV missing required columns in `Cek Banyak Order (CSV)` and confirm the API returns `HTTP 422` with a clear validation message.
-3. **Verify API contract directly:** Open `http://127.0.0.1:8000/docs` and execute `POST /api/predict/single` or `GET /api/health`.
+2. **Uji penolakan CSV tidak valid:** Unggah file CSV tanpa kolom wajib di tab `Cek Banyak Order (CSV)` dan pastikan sistem menampilkan pesan validasi rapi tanpa error aplikasi (`HTTP 422`).
+3. **Uji ulang seluruh pipeline data dan pelatihan dari CSV mentah** *(membutuhkan file CSV Olist di `data/raw/`)*:
+   ```powershell
+   .\.venv\Scripts\python.exe src\audit_data.py
+   .\.venv\Scripts\python.exe src\features.py
+   .\.venv\Scripts\python.exe src\train.py
+   ```
 
-## Deployment Guide
+## Panduan Deploy ke Vercel (Gratis Tanpa Kartu Kredit)
 
-Because inference uses Python (`FastAPI`, `LightGBM`, and `SHAP`), static hosts such as GitHub Pages alone cannot run the backend. This repository includes a multi-stage `Dockerfile` that builds `frontend/dist` and serves both the API and UI from one container.
+Proyek ini sudah dilengkapi `vercel.json` dan `api/index.py` sehingga frontend React (`frontend/dist`) dan backend Python FastAPI berjalan bersama di satu domain `.vercel.app` pada paket gratis (Hobby Plan).
 
-### Option 1: Hugging Face Spaces (Recommended, Free Docker Hosting)
-1. Create a new Space at `https://huggingface.co/new-space` with **SDK: Docker** and template **Blank**.
-2. Clone the new Space locally and inspect its initial `README.md` (keep the top YAML metadata block containing `sdk: docker` and `app_port: 7860`).
-3. Copy the project files (`Dockerfile`, `.dockerignore`, `requirements.txt`, `src/`, `api/`, `frontend/`, `artifacts/`, and `data/processed/sample_test_orders.csv`) into the Space folder, keeping the Space YAML header at the top of `README.md`, then `git add`, `git commit`, and `git push`.
-4. Hugging Face Spaces builds the `Dockerfile` and exposes the live application on port `7860` under a single public URL.
+1. Pastikan seluruh perubahan terbaru sudah di-push ke repositori GitHub `main`.
+2. Buka `https://vercel.com` lalu login menggunakan akun GitHub (tidak memerlukan kartu kredit).
+3. Klik **Add New** lalu pilih **Project**, kemudian impor repositori `deliveriq-risk-engine`.
+4. Biarkan pengaturan **Framework Preset** pada deteksi otomatis dan **Root Directory** tetap di folder akar (`./`), karena `vercel.json` sudah mengatur perintah build frontend dan routing `/api/*`.
+5. Buka bagian **Environment Variables** sebelum deploy, lalu tambahkan variabel berikut agar paket ML Python (`scikit-learn`, `lightgbm`, `shap`, `pandas`, `scipy`) tidak terhambat batas ukuran standar fungsi serverless:
+   * **Key:** `VERCEL_SUPPORT_LARGE_FUNCTIONS`
+   * **Value:** `1`
+6. Klik **Deploy** dan tunggu proses build frontend serta instalasi Python selesai.
+7. Setelah muncul URL publik (misal `https://deliveriq-risk-engine.vercel.app`), salin URL tersebut ke bagian **Tautan Demo & Repositori** di atas lalu uji langsung ketiga tab web beserta tombol **Coba 200 Data Contoh**.
 
-### Option 2: Render.com (Docker Web Service)
-1. Create a **New Web Service** on `https://render.com` connected to this GitHub repository.
-2. Select **Language: Docker** (Render detects `Dockerfile` automatically and injects `$PORT`).
-3. Deploy the service to obtain a single public URL serving both FastAPI and the React console.
+## Keterbatasan & Relevansi ke Logistik B2B Maritim
 
-### Option 3: Split Deployment (Vercel Frontend + Render/HF Backend)
-1. Deploy the backend container using Option 1 or Option 2 and copy its public base URL.
-2. Import this repository in Vercel with **Root Directory** set to `frontend`, add environment variable `VITE_API_BASE_URL` pointing to your backend URL, and deploy.
-
-## Limitations & Transferability to Maritime B2B Logistics
-
-* **Dataset Scope:** Olist reflects Brazilian retail e-commerce parcel delivery (`2016` to `2018`), not maritime container shipping, so variables such as vessel schedules, port dwell time, customs clearance, and marine weather are absent.
-* **Transferable Methodology:** The engineering pattern applies directly to maritime container logistics: strict prediction cutoff (`T0` at booking confirmation or vessel departure), prevention of post-event leakage, chronological evaluation under operational regime shifts, calibrated probabilities, and threshold tuning aligned with inspection team capacity.
+* **Cakupan Dataset:** Data Olist merekam pengiriman paket e-commerce ritel Brazil (`2016` s.d. `2018`), bukan pengapalan kontainer maritim, sehingga variabel seperti jadwal kapal, kepadatan pelabuhan, bea cukai, dan cuaca laut belum tersedia.
+* **Metodologi yang Dapat Diterapkan:** Pola rekayasa sistemnya langsung relevan untuk operasional logistik B2B dan pelayaran kontainer: penentuan titik potong prediksi ketat (misalnya saat konfirmasi booking atau keberangkatan kapal), pencegahan kebocoran data masa depan, evaluasi kronologis terhadap perubahan kondisi operasional, kalibrasi probabilitas, dan penyesuaian batas risiko sesuai kapasitas tim inspeksi.
