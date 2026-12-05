@@ -117,7 +117,7 @@ Proyek ini sudah dilengkapi `vercel.json` dan `api/index.py` sehingga frontend R
 2. Buka `https://vercel.com` lalu login menggunakan akun GitHub (tidak memerlukan kartu kredit).
 3. Klik **Add New** lalu pilih **Project**, kemudian impor repositori `deliveriq-risk-engine`.
 4. Biarkan pengaturan **Framework Preset** pada deteksi otomatis dan **Root Directory** tetap di folder akar (`./`), karena `vercel.json` sudah mengatur perintah build frontend dan routing `/api/*`.
-5. Buka bagian **Environment Variables** sebelum deploy, lalu tambahkan variabel berikut agar paket ML Python (`scikit-learn`, `lightgbm`, `shap`, `pandas`, `scipy`) tidak terhambat batas ukuran standar fungsi serverless:
+5. Buka bagian **Environment Variables** sebelum deploy, lalu tambahkan variabel berikut agar paket ML Python (`scikit-learn`, `shap`, `pandas`, `scipy`) tidak terhambat batas ukuran standar fungsi serverless:
    * **Key:** `VERCEL_SUPPORT_LARGE_FUNCTIONS`
    * **Value:** `1`
 6. Klik **Deploy** dan tunggu proses build frontend serta instalasi Python selesai.
