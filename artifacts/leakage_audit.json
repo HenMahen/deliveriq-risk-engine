@@ -1,0 +1,102 @@
+{
+  "prediction_cutoff_t0": {
+    "column": "order_approved_at",
+    "rationale": "Earliest operational timestamp when payment is confirmed and fulfillment begins. Any event occurring after order_approved_at is strictly prohibited as a model feature."
+  },
+  "target_definition": {
+    "column": "is_late",
+    "rule": "1 if order_delivered_customer_date > order_estimated_delivery_date else 0",
+    "population_filter": "order_status == 'delivered' AND order_approved_at IS NOT NULL AND order_delivered_customer_date IS NOT NULL AND order_estimated_delivery_date IS NOT NULL",
+    "selection_bias_note": "Excluding non-delivered orders (shipped, canceled, unavailable, invoiced, processing) is required to observe ground-truth delivery completion, but introduces known survival/selection bias that must be documented when interpreting operational risk."
+  },
+  "blacklisted_post_t0_columns": [
+    {
+      "table": "orders.csv",
+      "column": "order_delivered_carrier_date",
+      "reason": "Post-T0 operational event (carrier pickup happens days after approval; leaks actual dispatch delay).",
+      "severity": "critical"
+    },
+    {
+      "table": "orders.csv",
+      "column": "order_delivered_customer_date",
+      "reason": "Direct target component used to compute is_late (100% target leakage).",
+      "severity": "critical"
+    },
+    {
+      "table": "orders.csv",
+      "column": "order_status",
+      "reason": "Post-T0 final lifecycle state (e.g., delivered vs canceled is unknown at approval time).",
+      "severity": "high"
+    },
+    {
+      "table": "order_reviews.csv",
+      "column": "review_score",
+      "reason": "Post-delivery customer rating heavily influenced by whether the shipment arrived late (reverse causality).",
+      "severity": "critical"
+    },
+    {
+      "table": "order_reviews.csv",
+      "column": "review_comment_title / review_comment_message",
+      "reason": "Post-delivery customer text often explicitly mentions late arrival.",
+      "severity": "critical"
+    },
+    {
+      "table": "order_reviews.csv",
+      "column": "review_creation_date / review_answer_timestamp",
+      "reason": "Timestamps created only after delivery/survey dispatch.",
+      "severity": "critical"
+    },
+    {
+      "table": "closed_deals.csv / mql.csv",
+      "column": "all columns",
+      "reason": "Marketing acquisition funnel tables with sparse seller coverage; excluded from fulfillment risk modeling.",
+      "severity": "scope_exclusion"
+    }
+  ],
+  "excluded_raw_identifiers": [
+    "order_id",
+    "customer_id",
+    "customer_unique_id",
+    "product_id",
+    "seller_id (raw ID excluded; only train-only smoothed historical stats allowed in Step 2)"
+  ],
+  "allowed_t0_feature_groups": {
+    "orders_t0": [
+      "order_purchase_timestamp (used for approval latency and calendar features)",
+      "order_approved_at (T0 timestamp for calendar features and chronological split)",
+      "order_estimated_delivery_date (used to compute promised_days relative to T0)"
+    ],
+    "order_items_aggregated": [
+      "item_count",
+      "unique_sellers",
+      "unique_products",
+      "total_price",
+      "total_freight_value",
+      "freight_ratio (total_freight_value / total_price)",
+      "shipping_limit_days (min/max seller dispatch SLA relative to order_approved_at)"
+    ],
+    "products_aggregated": [
+      "total_weight_g",
+      "max_weight_g",
+      "total_volume_cm3",
+      "primary_category_english"
+    ],
+    "payments_aggregated": [
+      "total_payment_value",
+      "max_payment_installments",
+      "primary_payment_type",
+      "payment_count"
+    ],
+    "geography_route": [
+      "seller_state",
+      "customer_state",
+      "is_cross_state",
+      "haversine_distance_km (zip prefix centroids from geolocation.csv)"
+    ]
+  },
+  "validation_guardrails": [
+    "Aggregate order_items, products, and order_payments to order_id grain before merging to prevent 1-to-many row duplication.",
+    "Split chronologically by order_approved_at (70% Train / 15% Validation / 15% Test) before fitting imputers, encoders, scalers, or historical rate features.",
+    "Compute any historical seller or route late rates strictly from past/Train data with smoothing to prevent target leakage."
+  ]
+}

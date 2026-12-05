@@ -141,6 +141,20 @@
       "null_counts": {}
     }
   },
+  "auxiliary_tables": {
+    "closed_deals.csv": {
+      "exists": true,
+      "rows": 842,
+      "cols": 14,
+      "used_in_model": false
+    },
+    "mql.csv": {
+      "exists": true,
+      "rows": 8000,
+      "cols": 4,
+      "used_in_model": false
+    }
+  },
   "population_audit": {
     "total_orders": 99441,
     "order_status_breakdown": {
@@ -170,6 +184,152 @@
     "orders_with_multiple_items": 9803,
     "orders_with_multiple_sellers": 1278,
     "max_items_in_order": 21,
-    "valid_orders_missing_items": 0
+    "valid_orders_missing_items": 0,
+    "timestamp_sanity": {
+      "promised_days_non_positive": 6,
+      "promised_days_median": 22.67,
+      "approval_delay_negative": 0,
+      "approval_delay_median_hours": 0.34
+    },
+    "monthly_late_rate": [
+      {
+        "approved_month": "2016-09",
+        "order_count": 1,
+        "late_count": 1,
+        "late_rate_pct": 100.0
+      },
+      {
+        "approved_month": "2016-10",
+        "order_count": 265,
+        "late_count": 3,
+        "late_rate_pct": 1.13
+      },
+      {
+        "approved_month": "2016-12",
+        "order_count": 1,
+        "late_count": 0,
+        "late_rate_pct": 0.0
+      },
+      {
+        "approved_month": "2017-01",
+        "order_count": 715,
+        "late_count": 22,
+        "late_rate_pct": 3.08
+      },
+      {
+        "approved_month": "2017-02",
+        "order_count": 1638,
+        "late_count": 50,
+        "late_rate_pct": 3.05
+      },
+      {
+        "approved_month": "2017-03",
+        "order_count": 2554,
+        "late_count": 143,
+        "late_rate_pct": 5.6
+      },
+      {
+        "approved_month": "2017-04",
+        "order_count": 2278,
+        "late_count": 180,
+        "late_rate_pct": 7.9
+      },
+      {
+        "approved_month": "2017-05",
+        "order_count": 3547,
+        "late_count": 130,
+        "late_rate_pct": 3.67
+      },
+      {
+        "approved_month": "2017-06",
+        "order_count": 3143,
+        "late_count": 121,
+        "late_rate_pct": 3.85
+      },
+      {
+        "approved_month": "2017-07",
+        "order_count": 3828,
+        "late_count": 132,
+        "late_rate_pct": 3.45
+      },
+      {
+        "approved_month": "2017-08",
+        "order_count": 4217,
+        "late_count": 136,
+        "late_rate_pct": 3.23
+      },
+      {
+        "approved_month": "2017-09",
+        "order_count": 4170,
+        "late_count": 217,
+        "late_rate_pct": 5.2
+      },
+      {
+        "approved_month": "2017-10",
+        "order_count": 4441,
+        "late_count": 233,
+        "late_rate_pct": 5.25
+      },
+      {
+        "approved_month": "2017-11",
+        "order_count": 7149,
+        "late_count": 1009,
+        "late_rate_pct": 14.11
+      },
+      {
+        "approved_month": "2017-12",
+        "order_count": 5675,
+        "late_count": 504,
+        "late_rate_pct": 8.88
+      },
+      {
+        "approved_month": "2018-01",
+        "order_count": 6991,
+        "late_count": 458,
+        "late_rate_pct": 6.55
+      },
+      {
+        "approved_month": "2018-02",
+        "order_count": 6536,
+        "late_count": 1009,
+        "late_rate_pct": 15.44
+      },
+      {
+        "approved_month": "2018-03",
+        "order_count": 7083,
+        "late_count": 1530,
+        "late_rate_pct": 21.6
+      },
+      {
+        "approved_month": "2018-04",
+        "order_count": 6639,
+        "late_count": 362,
+        "late_rate_pct": 5.45
+      },
+      {
+        "approved_month": "2018-05",
+        "order_count": 6940,
+        "late_count": 567,
+        "late_rate_pct": 8.17
+      },
+      {
+        "approved_month": "2018-06",
+        "order_count": 6094,
+        "late_count": 83,
+        "late_rate_pct": 1.36
+      },
+      {
+        "approved_month": "2018-07",
+        "order_count": 6047,
+        "late_count": 248,
+        "late_rate_pct": 4.1
+      },
+      {
+        "approved_month": "2018-08",
+        "order_count": 6504,
+        "late_count": 688,
+        "late_rate_pct": 10.58
+      }
+    ]
   }
 }
