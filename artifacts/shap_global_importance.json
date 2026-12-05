@@ -1,0 +1,207 @@
+{
+  "sample_size": 2000,
+  "grouped_feature_importance": [
+    {
+      "feature": "promised_days",
+      "mean_abs_shap": 0.70787
+    },
+    {
+      "feature": "approved_month",
+      "mean_abs_shap": 0.44324
+    },
+    {
+      "feature": "route_hist_late_rate",
+      "mean_abs_shap": 0.34734
+    },
+    {
+      "feature": "seller_hist_late_rate",
+      "mean_abs_shap": 0.23498
+    },
+    {
+      "feature": "haversine_distance_km",
+      "mean_abs_shap": 0.17548
+    },
+    {
+      "feature": "customer_state",
+      "mean_abs_shap": 0.12186
+    },
+    {
+      "feature": "shipping_limit_days",
+      "mean_abs_shap": 0.11951
+    },
+    {
+      "feature": "total_freight_value",
+      "mean_abs_shap": 0.10596
+    },
+    {
+      "feature": "approval_delay_hours",
+      "mean_abs_shap": 0.08184
+    },
+    {
+      "feature": "is_cross_state",
+      "mean_abs_shap": 0.07705
+    },
+    {
+      "feature": "seller_state",
+      "mean_abs_shap": 0.06212
+    },
+    {
+      "feature": "seller_hist_order_count",
+      "mean_abs_shap": 0.04862
+    },
+    {
+      "feature": "item_count",
+      "mean_abs_shap": 0.04213
+    },
+    {
+      "feature": "total_volume_cm3",
+      "mean_abs_shap": 0.03918
+    },
+    {
+      "feature": "max_payment_installments",
+      "mean_abs_shap": 0.03565
+    },
+    {
+      "feature": "max_weight_g",
+      "mean_abs_shap": 0.03157
+    },
+    {
+      "feature": "primary_category_english",
+      "mean_abs_shap": 0.02783
+    },
+    {
+      "feature": "freight_ratio",
+      "mean_abs_shap": 0.0267
+    },
+    {
+      "feature": "approved_dayofweek",
+      "mean_abs_shap": 0.02295
+    },
+    {
+      "feature": "approved_hour",
+      "mean_abs_shap": 0.02264
+    },
+    {
+      "feature": "unique_sellers",
+      "mean_abs_shap": 0.02122
+    },
+    {
+      "feature": "total_payment_value",
+      "mean_abs_shap": 0.02032
+    },
+    {
+      "feature": "total_weight_g",
+      "mean_abs_shap": 0.01971
+    },
+    {
+      "feature": "total_price",
+      "mean_abs_shap": 0.01916
+    },
+    {
+      "feature": "primary_payment_type",
+      "mean_abs_shap": 0.00468
+    },
+    {
+      "feature": "unique_products",
+      "mean_abs_shap": 0.00416
+    },
+    {
+      "feature": "payment_count",
+      "mean_abs_shap": 0.00096
+    },
+    {
+      "feature": "is_geo_missing",
+      "mean_abs_shap": 0.00056
+    },
+    {
+      "feature": "is_weekend_approved",
+      "mean_abs_shap": 0.00015
+    },
+    {
+      "feature": "is_promised_anomaly",
+      "mean_abs_shap": 0.0
+    }
+  ],
+  "top_encoded_features": [
+    {
+      "encoded_feature": "num__promised_days",
+      "mean_abs_shap": 0.70787
+    },
+    {
+      "encoded_feature": "num__approved_month",
+      "mean_abs_shap": 0.44324
+    },
+    {
+      "encoded_feature": "num__route_hist_late_rate",
+      "mean_abs_shap": 0.34734
+    },
+    {
+      "encoded_feature": "num__seller_hist_late_rate",
+      "mean_abs_shap": 0.23498
+    },
+    {
+      "encoded_feature": "num__haversine_distance_km",
+      "mean_abs_shap": 0.17548
+    },
+    {
+      "encoded_feature": "num__shipping_limit_days",
+      "mean_abs_shap": 0.11951
+    },
+    {
+      "encoded_feature": "num__total_freight_value",
+      "mean_abs_shap": 0.10596
+    },
+    {
+      "encoded_feature": "num__approval_delay_hours",
+      "mean_abs_shap": 0.08184
+    },
+    {
+      "encoded_feature": "num__is_cross_state",
+      "mean_abs_shap": 0.07705
+    },
+    {
+      "encoded_feature": "cat__customer_state_SP",
+      "mean_abs_shap": 0.06737
+    },
+    {
+      "encoded_feature": "cat__customer_state_RJ",
+      "mean_abs_shap": 0.06701
+    },
+    {
+      "encoded_feature": "cat__seller_state_SP",
+      "mean_abs_shap": 0.0572
+    },
+    {
+      "encoded_feature": "num__seller_hist_order_count",
+      "mean_abs_shap": 0.04862
+    },
+    {
+      "encoded_feature": "num__item_count",
+      "mean_abs_shap": 0.04213
+    },
+    {
+      "encoded_feature": "num__total_volume_cm3",
+      "mean_abs_shap": 0.03918
+    },
+    {
+      "encoded_feature": "num__max_payment_installments",
+      "mean_abs_shap": 0.03565
+    },
+    {
+      "encoded_feature": "num__max_weight_g",
+      "mean_abs_shap": 0.03157
+    },
+    {
+      "encoded_feature": "num__freight_ratio",
+      "mean_abs_shap": 0.0267
+    },
+    {
+      "encoded_feature": "num__approved_dayofweek",
+      "mean_abs_shap": 0.02295
+    },
+    {
+      "encoded_feature": "num__approved_hour",
+      "mean_abs_shap": 0.02264
+    }
+  ]
+}

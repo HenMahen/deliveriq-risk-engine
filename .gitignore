@@ -14,6 +14,7 @@ __pycache__/
 data/raw/
 *.csv
 !data/processed/sample_*.csv
+!artifacts/test_predictions.csv
 
 # File bawaan OS & pengaturan editor
 .DS_Store
