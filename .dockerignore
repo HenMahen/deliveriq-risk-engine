@@ -1,0 +1,13 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/processed/train.csv
+data/processed/val.csv
+data/processed/test.csv
+frontend/node_modules/
+frontend/dist/
+notebooks/
+learning.md

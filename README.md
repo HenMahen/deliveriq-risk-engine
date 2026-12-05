@@ -28,47 +28,91 @@ deliveriq-risk-engine/
 ├── tests/
 │   ├── test_pipeline.py     # Step 4: Unit tests for ML pipeline & anti-leakage
 │   └── test_api.py          # Step 5: Integration tests for FastAPI endpoints
+├── Dockerfile               # Multi-stage Docker build (React + FastAPI dalam 1 server)
+├── .dockerignore
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## Quick Start (Local Setup)
+## Panduan Menjalankan, Menggunakan & Menguji Aplikasi
 
-1. **Create virtual environment & install dependencies (Windows PowerShell):**
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-2. **Place raw Olist CSV files in `data/raw/`:**
-   Download the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and place the CSV files inside `data/raw/` (`orders.csv`, `order_items.csv`, `order_payments.csv`, `order_reviews.csv`, `products.csv`, `sellers.csv`, `customers.csv`, `geolocation.csv`, `category_translation.csv`).
-3. **Run Step 1 Data & Leakage Audit:**
-   ```powershell
-   python src/audit_data.py
-   ```
-4. **Run Step 2 Feature Engineering & Temporal Split:**
-   ```powershell
-   python src/features.py
-   ```
-5. **Run Step 3 Model Benchmark, Calibration & SHAP:**
-   ```powershell
-   python src/train.py
-   ```
-6. **Run Step 4 & 5 Unit / API Tests:**
-   ```powershell
-   pytest -v
-   ```
-7. **Run Web App Locally (FastAPI + React/TypeScript):**
-   ```powershell
-   # Build production React console once (served directly by FastAPI on http://127.0.0.1:8000)
-   cd frontend
-   npm install
-   npm run build
-   cd ..
-   uvicorn api.main:app --reload --port 8000
-   ```
-   *(For frontend hot-reload dev mode, run `uvicorn api.main:app --reload --port 8000` in terminal 1 and `npm run dev` inside `frontend/` in terminal 2 — Vite proxies `/api` automatically.)*
+### 1. Menjalankan Aplikasi di Laptop (1 Server Saja)
+
+Pastikan virtual environment Python (`.venv`) dan build frontend sudah terpasang, lalu jalankan dari folder root proyek:
+
+```powershell
+# 1. Aktifkan virtual environment Python & pasang dependensi (cukup sekali)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 2. Build tampilan web React (cukup sekali atau setiap kali ubah kode frontend/)
+cd frontend
+npm install
+npm run build
+cd ..
+
+# 3. Jalankan server FastAPI (otomatis menyajikan API + tampilan web React di 1 URL)
+.\.venv\Scripts\uvicorn.exe api.main:app --port 8000
+```
+
+Buka browser ke:
+- **Aplikasi Web DeliverIQ:** `http://127.0.0.1:8000`
+- **Dokumentasi Interaktif REST API (Swagger UI):** `http://127.0.0.1:8000/docs`
+
+*(Opsional — Mode Development dengan Hot Reload: jalankan `uvicorn api.main:app --reload --port 8000` di terminal 1, lalu `cd frontend; npm run dev` di terminal 2 dan buka `http://localhost:5173`.)*
+
+### 2. Cara Menggunakan 3 Halaman Utama di Web
+1. **Prediksi & Alasan (`Cek 1 Order`):**
+   - Klik salah satu **skenario contoh** (*Risiko Tinggi SP → BA*, *Menengah SP → RJ*, atau *Risiko Rendah SP → SP*), atau ubah sendiri parameter order (provinsi asal/tujuan, janji SLA, batas kirim, harga, ongkir, berat, kategori, bulan).
+   - Klik **Hitung Risiko Keterlambatan** untuk melihat persentase risiko, kategori (*Risiko Tinggi / Perlu Dipantau / Risiko Rendah*), saran tindakan operasional, serta grafik **Top-5 Alasan SHAP** (batang merah menaikkan risiko, hijau-biru menurunkan risiko).
+2. **Prediksi & Alasan (`Cek Banyak Order (CSV)`):**
+   - Klik **Coba 200 Data Contoh** untuk demo instan pada 200 order nyata dari Test Set, atau klik **Pilih File CSV** untuk mengunggah file CSV sendiri (minimal memuat 5 kolom wajib: `promised_days`, `total_price`, `total_freight_value`, `seller_state`, `customer_state`).
+   - Filter hasil berdasarkan tingkat risiko lalu klik **Unduh Hasil CSV**.
+3. **Simulator Batas Risiko:**
+   - Geser slider **Batas Kewaspadaan** (`5% – 60%`) untuk melihat perubahan langsung pada `14.469` order masa depan: jumlah paket telat tertangkap (*TP*), telat lolos (*FN*), alarm palsu (*FP*), beban pengecekan manual tim, kurva trade-off, dan Confusion Matrix 2×2.
+4. **Evaluasi & Audit Data:**
+   - Tinjau tabel perbandingan 4 model, Kurva Kalibrasi, Analisis Pergeseran Waktu (*Temporal Drift* Juni–Agustus 2018), Top-12 Global SHAP, dan daftar lengkap kolom pasca-$T_0$ yang dibuang.
+
+### 3. Cara Menguji Sistem (Otomatis & Manual)
+- **Uji otomatis seluruh pipeline ML + endpoint API (`13` test):**
+  ```powershell
+  .\.venv\Scripts\pytest.exe -v
+  ```
+- **Uji kontrak API langsung via Swagger:** buka `http://127.0.0.1:8000/docs`, coba `POST /api/predict/single` atau `POST /api/predict/batch`.
+- **Uji validasi error CSV rusak:** unggah file CSV dengan nama kolom salah di tab *Cek Banyak Order (CSV)* $\rightarrow$ sistem harus menampilkan pesan validasi rapi tanpa crash (`HTTP 422`).
+- **Uji ulang seluruh pipeline data & training dari CSV mentah** *(membutuhkan CSV Olist di `data/raw/`)*:
+  ```powershell
+  .\.venv\Scripts\python.exe src\audit_data.py
+  .\.venv\Scripts\python.exe src\features.py
+  .\.venv\Scripts\python.exe src\train.py
+  ```
+
+---
+
+## Panduan Deploy Online (Server Python API + Frontend)
+
+Karena aplikasi ini menjalankan model `LightGBM` + `SHAP` lewat backend **Python (`FastAPI`)**, proyek ini **tidak bisa** di-deploy di hosting statis murni seperti GitHub Pages saja—dibutuhkan server/container yang bisa menjalankan Python.
+
+### Opsi A (Paling Praktis & Gratis — 1 URL Saja via `Dockerfile`)
+Repo ini sudah menyertakan [Dockerfile](Dockerfile) multi-stage yang otomatis mem-build React (`frontend/dist`) lalu menyajikannya bersama FastAPI dalam satu kontainer.
+
+1. **Hugging Face Spaces (Gratis, 16 GB RAM, sangat cocok untuk ML):**
+   - Buat Space baru di `https://huggingface.co/new-space` $\rightarrow$ pilih SDK **Docker (Blank)**.
+   - Hubungkan repo GitHub ini (atau push repo ke Space). HF Spaces otomatis membaca `Dockerfile` dan menjalankan aplikasi di port `7860` dalam 1 URL publik.
+2. **Render.com (Web Service — Docker):**
+   - Buat **New Web Service** $\rightarrow$ hubungkan repo GitHub `deliveriq-risk-engine`.
+   - Pilih **Language: Docker** (Render otomatis mendeteksi `Dockerfile` dan mengisi variabel `$PORT`).
+
+### Opsi B (Deploy Terpisah: Backend di Render + Frontend di Vercel)
+1. **Deploy Backend FastAPI** ke Render / Railway / HF Spaces (pakai `Dockerfile` atau start command `uvicorn api.main:app --host 0.0.0.0 --port $PORT`). Catat URL backend, misal `https://deliveriq-api.onrender.com`.
+2. **Deploy Frontend React** ke **Vercel**:
+   - Import repo GitHub $\rightarrow$ atur **Root Directory** ke `frontend`.
+   - Tambahkan Environment Variable: `VITE_API_BASE_URL=https://deliveriq-api.onrender.com`.
+   - Klik **Deploy**.
+
+---
 
 ## Step 1 Key Audit Findings
 

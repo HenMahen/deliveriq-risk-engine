@@ -129,7 +129,7 @@ def get_metadata() -> dict[str, Any]:
         "presets": [
             {
                 "id": "high_risk_long_haul",
-                "label": "High-Risk Long Haul (SP -> BA, 14d SLA)",
+                "label": "Risiko Tinggi: Jarak Jauh (SP → BA, 14 hari)",
                 "payload": {
                     "promised_days": 14.0,
                     "total_price": 180.0,
@@ -148,7 +148,7 @@ def get_metadata() -> dict[str, Any]:
             },
             {
                 "id": "medium_interstate",
-                "label": "Interstate Standard (SP -> RJ, 21d SLA)",
+                "label": "Menengah: Antar Provinsi (SP → RJ, 21 hari)",
                 "payload": {
                     "promised_days": 21.0,
                     "total_price": 140.0,
@@ -167,7 +167,7 @@ def get_metadata() -> dict[str, Any]:
             },
             {
                 "id": "low_risk_local",
-                "label": "Low-Risk Local (SP -> SP, 18d SLA)",
+                "label": "Risiko Rendah: Lokal (SP → SP, 18 hari)",
                 "payload": {
                     "promised_days": 18.0,
                     "total_price": 95.0,
