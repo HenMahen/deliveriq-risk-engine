@@ -1,0 +1,81 @@
+{
+  "total_orders_processed": 96456,
+  "feature_count": {
+    "total": 30,
+    "numeric": 26,
+    "categorical": 4
+  },
+  "numeric_features": [
+    "promised_days",
+    "is_promised_anomaly",
+    "approval_delay_hours",
+    "shipping_limit_days",
+    "item_count",
+    "unique_sellers",
+    "unique_products",
+    "total_price",
+    "total_freight_value",
+    "freight_ratio",
+    "total_weight_g",
+    "max_weight_g",
+    "total_volume_cm3",
+    "total_payment_value",
+    "max_payment_installments",
+    "payment_count",
+    "haversine_distance_km",
+    "is_geo_missing",
+    "is_cross_state",
+    "approved_hour",
+    "approved_dayofweek",
+    "is_weekend_approved",
+    "approved_month",
+    "seller_hist_late_rate",
+    "seller_hist_order_count",
+    "route_hist_late_rate"
+  ],
+  "categorical_features": [
+    "seller_state",
+    "customer_state",
+    "primary_category_english",
+    "primary_payment_type"
+  ],
+  "geo_outliers_removed_outside_brazil": 29,
+  "missing_values_left_for_step3_imputer": {
+    "total_weight_g": 16,
+    "max_weight_g": 16,
+    "total_volume_cm3": 16,
+    "total_payment_value": 1,
+    "max_payment_installments": 1,
+    "payment_count": 1,
+    "haversine_distance_km": 477
+  },
+  "cold_start_stats": {
+    "val_unseen_sellers_pct": 9.65,
+    "test_unseen_sellers_pct": 25.14,
+    "val_unseen_routes_pct": 0.16,
+    "test_unseen_routes_pct": 0.2
+  },
+  "splits": {
+    "train": {
+      "rows": 67519,
+      "late_count": 6093,
+      "late_rate_pct": 9.02,
+      "date_min": "2016-09-15 12:16:38",
+      "date_max": "2018-04-16 09:15:20"
+    },
+    "val": {
+      "rows": 14468,
+      "late_count": 778,
+      "late_rate_pct": 5.38,
+      "date_min": "2018-04-16 09:31:24",
+      "date_max": "2018-06-21 12:40:50"
+    },
+    "test": {
+      "rows": 14469,
+      "late_count": 955,
+      "late_rate_pct": 6.6,
+      "date_min": "2018-06-21 12:41:03",
+      "date_max": "2018-08-29 15:10:26"
+    }
+  }
+}
