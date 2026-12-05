@@ -1,4 +1,4 @@
-"""Step 1: Schema, population, target imbalance, and T0 leakage audit for raw Olist CSVs."""
+"""Step 1: Audit skema tabel, populasi data, ketimpangan target, dan aturan anti-leakage T0."""
 
 from __future__ import annotations
 
@@ -6,9 +6,11 @@ import json
 from pathlib import Path
 import pandas as pd
 
+# Lokasi folder data mentah (lokal saja) dan folder output artefak audit
 RAW_DIR = Path("data/raw")
 ARTIFACTS_DIR = Path("artifacts")
 
+# Daftar 9 tabel inti Olist yang relevan dengan alur order hingga pengiriman
 CORE_TABLES = [
     "orders.csv",
     "order_items.csv",
@@ -21,6 +23,7 @@ CORE_TABLES = [
     "category_translation.csv",
 ]
 
+# Tabel tambahan dari funnel marketing B2B (tidak dipakai untuk prediksi pengiriman)
 AUXILIARY_TABLES = [
     "closed_deals.csv",
     "mql.csv",
@@ -28,7 +31,7 @@ AUXILIARY_TABLES = [
 
 
 def build_leakage_audit() -> dict:
-    """Return structured T0 boundary and anti-leakage policy documentation."""
+    """Menyusun dokumentasi batas waktu T0 dan daftar kolom yang dilarang masuk model."""
     return {
         "prediction_cutoff_t0": {
             "column": "order_approved_at",
@@ -51,6 +54,8 @@ def build_leakage_audit() -> dict:
                 "that must be documented when interpreting operational risk."
             ),
         },
+        # Kolom-kolom di bawah ini baru muncul SETELAH order disetujui (pasca-T0),
+        # jadi wajib dibuang agar model tidak "mencontek" informasi masa depan (data leakage).
         "blacklisted_post_t0_columns": [
             {
                 "table": "orders.csv",
@@ -95,6 +100,7 @@ def build_leakage_audit() -> dict:
                 "severity": "scope_exclusion",
             },
         ],
+        # ID mentah tidak boleh langsung jadi fitur karena terlalu unik dan bisa bikin model menghafal (overfitting)
         "excluded_raw_identifiers": [
             "order_id",
             "customer_id",
@@ -102,6 +108,7 @@ def build_leakage_audit() -> dict:
             "product_id",
             "seller_id (raw ID excluded; only train-only smoothed historical stats allowed in Step 2)",
         ],
+        # Kelompok fitur yang aman dipakai karena sudah tersedia saat/sebelum T0
         "allowed_t0_feature_groups": {
             "orders_t0": [
                 "order_purchase_timestamp (used for approval latency and calendar features)",
@@ -145,9 +152,10 @@ def build_leakage_audit() -> dict:
 
 
 def audit_tables() -> dict:
-    """Inspect row counts, columns, nulls, target distribution, temporal trend, and join keys."""
+    """Memeriksa jumlah baris, kolom, missing value, rasio target telat, tren bulanan, dan risiko join."""
     summary: dict[str, object] = {"tables": {}, "auxiliary_tables": {}, "population_audit": {}}
 
+    # 1. Cek profil setiap tabel inti (jumlah baris, kolom, dan kolom yang punya nilai kosong)
     for filename in CORE_TABLES:
         path = RAW_DIR / filename
         if not path.exists():
@@ -163,6 +171,7 @@ def audit_tables() -> dict:
             "null_counts": null_counts,
         }
 
+    # 2. Catat keberadaan tabel tambahan yang sengaja tidak dipakai di model
     for filename in AUXILIARY_TABLES:
         path = RAW_DIR / filename
         if path.exists():
@@ -174,6 +183,7 @@ def audit_tables() -> dict:
                 "used_in_model": False,
             }
 
+    # 3. Baca tabel orders dan order_items sambil mengonversi kolom tanggal ke tipe datetime
     orders = pd.read_csv(
         RAW_DIR / "orders.csv",
         parse_dates=[
@@ -186,9 +196,10 @@ def audit_tables() -> dict:
     )
     items = pd.read_csv(RAW_DIR / "order_items.csv", parse_dates=["shipping_limit_date"])
 
+    # Hitung sebaran status order untuk melihat berapa order yang bukan 'delivered'
     status_counts = {str(k): int(v) for k, v in orders["order_status"].value_counts(dropna=False).items()}
 
-    # Modeling population: delivered orders with non-null T0 (order_approved_at) and actual delivery date
+    # 4. Saring populasi modeling: hanya order selesai (delivered) dengan tanggal T0, kirim, dan estimasi lengkap
     valid_mask = (
         (orders["order_status"] == "delivered")
         & orders["order_approved_at"].notna()
@@ -196,11 +207,14 @@ def audit_tables() -> dict:
         & orders["order_estimated_delivery_date"].notna()
     )
     valid_orders = orders.loc[valid_mask].copy()
+
+    # Definisikan target biner: 1 jika sampai ke customer melewati tanggal estimasi, 0 jika tepat waktu
     valid_orders["is_late"] = (
         valid_orders["order_delivered_customer_date"] > valid_orders["order_estimated_delivery_date"]
     ).astype(int)
-    valid_orders["approved_month"] = valid_orders["order_approved_at"].dt.to_period("M").astype(str)
 
+    # 5. Hitung tren keterlambatan per bulan untuk mengecek ada/tidaknya pergeseran pola waktu (temporal drift)
+    valid_orders["approved_month"] = valid_orders["order_approved_at"].dt.to_period("M").astype(str)
     monthly_stats = (
         valid_orders.groupby("approved_month")
         .agg(order_count=("order_id", "count"), late_count=("is_late", "sum"))
@@ -208,14 +222,14 @@ def audit_tables() -> dict:
     )
     monthly_stats["late_rate_pct"] = (monthly_stats["late_count"] / monthly_stats["order_count"] * 100).round(2)
 
-    # Check multi-item orders and multi-seller orders
+    # 6. Cek order yang berisi lebih dari 1 item atau lebih dari 1 seller (risiko duplikasi baris saat join)
     items_per_order = items.groupby("order_id").agg(
         item_count=("order_item_id", "count"),
         unique_sellers=("seller_id", "nunique"),
         unique_products=("product_id", "nunique"),
     )
 
-    # Sanity check: promised_days <= 0 or shipping_limit_date < order_approved_at
+    # 7. Cek kewajaran tanggal: apakah ada janji kirim <= 0 hari atau waktu approve sebelum waktu beli
     promised_days = (
         valid_orders["order_estimated_delivery_date"] - valid_orders["order_approved_at"]
     ).dt.total_seconds() / 86400.0
@@ -259,12 +273,15 @@ def audit_tables() -> dict:
 
 
 def main() -> None:
+    """Menjalankan audit Step 1 dan menyimpan hasilnya ke file JSON di folder artifacts/."""
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
+    # Jalankan audit skema + populasi lalu simpan ke JSON
     schema_report = audit_tables()
     schema_out = ARTIFACTS_DIR / "step1_schema_audit.json"
     schema_out.write_text(json.dumps(schema_report, indent=2), encoding="utf-8")
 
+    # Simpan dokumentasi aturan anti-leakage T0 ke JSON terpisah (dipakai di tab diagnostik app)
     leakage_report = build_leakage_audit()
     leakage_out = ARTIFACTS_DIR / "leakage_audit.json"
     leakage_out.write_text(json.dumps(leakage_report, indent=2), encoding="utf-8")

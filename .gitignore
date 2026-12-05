@@ -1,28 +1,28 @@
-# Python virtual environment
+# Virtual environment Python (tidak perlu masuk GitHub)
 .venv/
 venv/
 env/
 
-# Byte-compiled / caches
+# File cache & hasil kompilasi Python
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Raw datasets (too large for git; place Kaggle Olist CSVs here locally)
+# Dataset mentah (terlalu besar untuk Git; simpan CSV Olist Kaggle di lokal saja)
 data/raw/
 *.csv
 !data/processed/sample_*.csv
 
-# OS & editor files
+# File bawaan OS & pengaturan editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 
-# Environment variables
+# Variabel lingkungan rahasia (API key, dll.)
 .env
 
-# Personal study & interview notes (keep local only)
+# Catatan belajar & persiapan interview pribadi (simpan lokal saja)
 learning.md
