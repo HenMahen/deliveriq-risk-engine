@@ -233,21 +233,53 @@ def classify_risk_tier(prob: float, threshold: float) -> str:
     return "Low Risk"
 
 
+# Pemetaan nama fitur teknis ke frasa bahasa Indonesia yang mudah dipahami tim operasional
+FEATURE_ACTION_HINTS_ID = {
+    "promised_days": "janji waktu tiba yang terlalu singkat",
+    "haversine_distance_km": "jarak pengiriman yang jauh",
+    "route_hist_late_rate": "rute ini sering mengalami keterlambatan",
+    "seller_hist_late_rate": "riwayat keterlambatan penjual",
+    "shipping_limit_days": "batas waktu serah barang ke kurir",
+    "total_freight_value": "beban biaya pengiriman",
+    "freight_ratio": "rasio ongkir terhadap harga barang",
+    "total_weight_g": "berat total paket",
+    "max_weight_g": "berat barang utama",
+    "total_volume_cm3": "ukuran volume paket",
+    "approved_month": "pola kepadatan di bulan ini",
+    "customer_state": "wilayah tujuan pengiriman",
+    "seller_state": "wilayah asal penjual",
+    "is_cross_state": "pengiriman lintas provinsi",
+    "approval_delay_hours": "jeda waktu persetujuan pesanan",
+    "item_count": "banyaknya barang dalam satu pesanan",
+    "unique_sellers": "pesanan melibatkan lebih dari satu penjual",
+    "primary_category_english": "kategori produk",
+    "primary_payment_type": "metode pembayaran",
+}
+
+
 def recommend_operational_action(risk_tier: str, top_drivers: list[dict[str, Any]] | None = None) -> str:
-    """Memberikan saran tindak lanjut operasional singkat sesuai tingkat risiko dan pendorong utamanya."""
+    """Memberikan saran tindak lanjut operasional dengan bahasa sederhana sesuai tingkat risiko."""
     if risk_tier == "High Risk":
         driver_hint = ""
         if top_drivers:
-            positive_drivers = [d["feature"] for d in top_drivers if d["shap_value"] > 0][:2]
+            positive_drivers = [
+                FEATURE_ACTION_HINTS_ID.get(d["feature"], d["feature"])
+                for d in top_drivers
+                if d["shap_value"] > 0
+            ][:2]
             if positive_drivers:
-                driver_hint = f" Fokus cek: {', '.join(positive_drivers)}."
+                driver_hint = f" Perlu perhatian khusus pada: {', '.join(positive_drivers)}."
         return (
-            "Prioritaskan eskalasi pra-kirim: konfirmasi kesiapan pickup seller, evaluasi buffer SLA "
-            f"atau opsi kurir alternatif, dan siapkan notifikasi proaktif ke pelanggan.{driver_hint}"
+            "Segera tindak lanjuti sebelum paket dikirim: hubungi penjual agar barang siap "
+            "diambil kurir hari ini, pertimbangkan layanan kirim yang lebih cepat, dan beri "
+            f"kabar awal ke pembeli jika waktu tiba berpotensi mundur.{driver_hint}"
         )
     if risk_tier == "Medium Risk":
-        return "Masukkan daftar pantauan (watchlist): cek status serah terima ke kurir H+2 setelah order disetujui."
-    return "Proses standar: tidak memerlukan intervensi manual tambahan."
+        return (
+            "Pantau secara berkala: pastikan penjual sudah menyerahkan paket ke kurir "
+            "maksimal 2 hari setelah pesanan disetujui."
+        )
+    return "Aman diproses normal, belum perlu penanganan khusus dari tim operasional."
 
 
 def _compute_local_shap(
