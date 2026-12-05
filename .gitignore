@@ -22,6 +22,11 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Frontend Node.js (jangan push node_modules atau hasil build)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
 # Variabel lingkungan rahasia (API key, dll.)
 .env
 

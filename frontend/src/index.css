@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Token desain Maritime Freight Dispatch Console (DeliverIQ) */
+:root {
+  --canvas: #F4F2EC;
+  --surface: #FFFFFF;
+  --surface-subtle: #EAE6DC;
+  --ink: #111E2B;
+  --ink-muted: #4C5D6F;
+  --navy: #0E2439;
+  --signal: #C84B24;
+  --teal: #0D6E6E;
+  --ochre: #A96B16;
+  --border: #D8D3C6;
+}
+
+body {
+  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+}
+
+.font-display {
+  font-family: "Space Grotesk", "IBM Plex Sans", sans-serif;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Styling slider threshold kustom bergaya instrumen industri */
+input[type="range"].dispatch-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 2px;
+  background: #D8D3C6;
+  outline: none;
+}
+
+input[type="range"].dispatch-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  background: #0E2439;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(14, 36, 57, 0.35);
+  cursor: pointer;
+}
+
+input[type="range"].dispatch-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  background: #0E2439;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(14, 36, 57, 0.35);
+  cursor: pointer;
+}
