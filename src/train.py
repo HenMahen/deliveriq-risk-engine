@@ -16,11 +16,10 @@ import matplotlib
 import numpy as np
 import pandas as pd
 import shap
-from lightgbm import LGBMClassifier
 from sklearn.calibration import calibration_curve
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -219,13 +218,13 @@ def save_diagnostic_plots(
         "dummy_prior": "#6b7280",
         "logistic_regression": "#2563eb",
         "random_forest": "#059669",
-        "lightgbm": "#dc2626",
+        "hist_gbdt": "#dc2626",
     }
     labels_pretty = {
         "dummy_prior": "Dummy Baseline",
         "logistic_regression": "Logistic Regression",
         "random_forest": "Random Forest",
-        "lightgbm": "LightGBM",
+        "hist_gbdt": "HistGradientBoosting",
     }
 
     for name, probs in test_probs_by_model.items():
@@ -350,26 +349,20 @@ def main() -> None:
                 ),
             ]
         ),
-        # LightGBM memakai objective binary log-loss alami tanpa distorsi class_weight
-        # agar ranking (PR-AUC) tinggi sekaligus probabilitasnya terkalibrasi baik (Brier rendah)
-        "lightgbm": Pipeline(
+        # HistGradientBoostingClassifier (GBDT bergaya LightGBM bawaan scikit-learn)
+        # memakai objective log-loss alami tanpa distorsi class_weight dan tanpa ketergantungan libgomp.so.1 eksternal
+        "hist_gbdt": Pipeline(
             steps=[
                 ("preprocessor", build_preprocessor(scale_numeric=False)),
                 (
                     "classifier",
-                    LGBMClassifier(
-                        n_estimators=350,
+                    HistGradientBoostingClassifier(
+                        max_iter=300,
                         learning_rate=0.03,
-                        num_leaves=31,
-                        min_child_samples=50,
-                        subsample=0.8,
-                        subsample_freq=1,
-                        colsample_bytree=0.8,
-                        reg_alpha=1.0,
-                        reg_lambda=2.0,
+                        max_leaf_nodes=31,
+                        min_samples_leaf=50,
+                        l2_regularization=2.0,
                         random_state=RANDOM_STATE,
-                        n_jobs=-1,
-                        verbose=-1,
                     ),
                 ),
             ]

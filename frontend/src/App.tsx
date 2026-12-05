@@ -56,7 +56,7 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-lg font-bold tracking-tight">DeliverIQ</span>
                 <span className="rounded-sm border border-white/20 bg-white/10 px-2 py-0.5 font-mono-num text-[10px] uppercase tracking-wider text-slate-200">
-                  LightGBM · Titik T0
+                  HistGBDT · Titik T0
                 </span>
               </div>
               <p className="text-xs text-slate-300">

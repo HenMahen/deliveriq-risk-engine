@@ -80,5 +80,5 @@ def test_simulator_and_diagnostics_endpoints() -> None:
     diag = client.get("/api/diagnostics")
     assert diag.status_code == 200
     diag_body = diag.json()
-    assert diag_body["metrics"]["selected_model"] == "lightgbm"
+    assert diag_body["metrics"]["selected_model"] == "hist_gbdt"
     assert len(diag_body["leakage_audit"]["blacklisted_post_t0_columns"]) >= 5

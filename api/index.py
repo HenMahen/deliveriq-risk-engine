@@ -92,11 +92,12 @@ def _load_simulator_payload() -> dict[str, Any]:
         .to_dict(orient="records")
     )
 
+    metrics = _load_json_artifact("metrics.json")
     return {
         "total_orders": int(len(df)),
         "total_actual_late": int(df["y_true"].sum()),
         "base_late_rate_pct": round(float(df["y_true"].mean() * 100), 2),
-        "recommended_threshold": load_artifacts()["default_threshold"],
+        "recommended_threshold": float(metrics.get("recommended_threshold", 0.15)),
         # Array tipis y_true dan y_prob dikirim sekali agar kalkulasi Confusion Matrix di frontend berjalan instan
         "y_true": df["y_true"].astype(int).tolist(),
         "y_prob": df["y_prob"].round(4).tolist(),
@@ -110,7 +111,7 @@ def health_check() -> dict[str, Any]:
     bundle = load_artifacts()
     return {
         "status": "ok",
-        "selected_model": bundle["metrics"].get("selected_model", "lightgbm"),
+        "selected_model": bundle["metrics"].get("selected_model", "hist_gbdt"),
         "default_threshold": bundle["default_threshold"],
     }
 
@@ -118,14 +119,14 @@ def health_check() -> dict[str, Any]:
 @app.get("/api/metadata")
 def get_metadata() -> dict[str, Any]:
     """Mengembalikan daftar state, kategori populer, metode bayar, dan preset skenario untuk form UI."""
-    bundle = load_artifacts()
-    lookup = bundle["lookup"]
+    lookup = _load_json_artifact("feature_lookup.json")
+    metrics = _load_json_artifact("metrics.json")
     return {
         "states": lookup.get("states", []),
         "top_categories": lookup.get("top_categories", []),
         "payment_types": lookup.get("payment_types", []),
         "global_late_rate": lookup.get("global_late_rate", 0.0902),
-        "default_threshold": bundle["default_threshold"],
+        "default_threshold": float(metrics.get("recommended_threshold", 0.15)),
         "presets": [
             {
                 "id": "high_risk_long_haul",

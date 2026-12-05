@@ -23,7 +23,7 @@ const MODEL_LABELS: Record<string, string> = {
   dummy_prior: 'Dummy Baseline (Tebakan Rata-rata)',
   logistic_regression: 'Logistic Regression (Balanced)',
   random_forest: 'Random Forest (Balanced)',
-  lightgbm: 'LightGBM (Native Log-Loss)',
+  hist_gbdt: 'HistGradientBoosting (Native Log-Loss)',
 };
 
 const GUARDRAILS_ID = [
@@ -34,7 +34,8 @@ const GUARDRAILS_ID = [
 
 export default function DiagnosticsView({ data }: DiagnosticsViewProps) {
   const { metrics, shap_global, leakage_audit, step2_summary } = data;
-  const modelOrder = ['dummy_prior', 'logistic_regression', 'random_forest', 'lightgbm'];
+  const modelOrder = ['dummy_prior', 'logistic_regression', 'random_forest', 'hist_gbdt'];
+  const winnerKey = metrics.selected_model in metrics.test_metrics ? metrics.selected_model : 'hist_gbdt';
 
   const calibrationChartData = metrics.calibration_bins_test.mean_predicted_prob.map((pred, idx) => ({
     predicted: Number((pred * 100).toFixed(2)),
@@ -135,9 +136,9 @@ export default function DiagnosticsView({ data }: DiagnosticsViewProps) {
             Kurva Kalibrasi Probabilitas (Data Uji)
           </h2>
           <p className="mt-0.5 text-xs text-[#4C5D6F]">
-            Mengukur kejujuran angka probabilitas. LightGBM mencapai Brier Score{' '}
+            Mengukur kejujuran angka probabilitas. Model terpilih mencapai Brier Score{' '}
             <strong className="font-mono-num text-[#0E2439]">
-              {metrics.test_metrics.lightgbm.brier_score.toFixed(4)}
+              {metrics.test_metrics[winnerKey].brier_score.toFixed(4)}
             </strong>{' '}
             (semakin kecil semakin baik), jauh lebih jujur dibanding Logistic Regression ({metrics.test_metrics.logistic_regression.brier_score.toFixed(4)}).
           </p>
