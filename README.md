@@ -115,20 +115,6 @@ Untuk mode pengembangan frontend dengan *hot reload*, jalankan `.\.venv\Scripts\
    .\.venv\Scripts\python.exe src\train.py
    ```
 
-## Panduan Deploy ke Vercel (Gratis Tanpa Kartu Kredit)
-
-Proyek ini sudah dilengkapi `vercel.json` dan `api/index.py` sehingga frontend React (`frontend/dist`) dan backend Python FastAPI berjalan bersama di satu domain `.vercel.app` pada paket gratis (Hobby Plan).
-
-1. Pastikan seluruh perubahan terbaru sudah di-push ke repositori GitHub `main`.
-2. Buka `https://vercel.com` lalu login menggunakan akun GitHub (tidak memerlukan kartu kredit).
-3. Klik **Add New** lalu pilih **Project**, kemudian impor repositori `deliveriq-risk-engine`.
-4. Biarkan pengaturan **Framework Preset** pada deteksi otomatis dan **Root Directory** tetap di folder akar (`./`), karena `vercel.json` sudah mengatur perintah build frontend dan routing `/api/*`.
-5. Buka bagian **Environment Variables** sebelum deploy, lalu tambahkan variabel berikut agar paket ML Python (`scikit-learn`, `shap`, `pandas`, `scipy`) tidak terhambat batas ukuran standar fungsi serverless:
-   * **Key:** `VERCEL_SUPPORT_LARGE_FUNCTIONS`
-   * **Value:** `1`
-6. Klik **Deploy** dan tunggu proses build frontend serta instalasi Python selesai.
-7. Setelah muncul URL publik (misal `https://deliveriq-risk-engine.vercel.app`), salin URL tersebut ke bagian **Tautan Demo & Repositori** di atas lalu uji langsung ketiga tab web beserta tombol **Coba 200 Data Contoh**.
-
 ## Keterbatasan & Relevansi ke Logistik B2B Maritim
 
 * **Cakupan Dataset:** Data Olist merekam pengiriman paket e-commerce ritel Brazil (`2016` s.d. `2018`), bukan pengapalan kontainer maritim, sehingga variabel seperti jadwal kapal, kepadatan pelabuhan, bea cukai, dan cuaca laut belum tersedia.
